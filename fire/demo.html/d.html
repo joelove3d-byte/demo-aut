@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase Auth Demo - Fixed</title>
+
+  <!-- Only ONE Firebase initialization - using latest modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    // Your actual Firebase config (from your project)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBroRxRIVU4CqMJbj_B1kZUyYQfHCxRaus",
+      authDomain: "otp-auth-ea9c0.firebaseapp.com",
+      projectId: "otp-auth-ea9c0",
+      storageBucket: "otp-auth-ea9c0.firebasestorage.app",
+      messagingSenderId: "708558527214",
+      appId: "1:708558527214:web:4c034d0368fd8c69fa71ff",
+      measurementId: "G-E35X5H9LEG"
+    };
+
+    // Initialize Firebase ONCE
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Make functions globally available
+    window.registerUser = async () => {
+      const email = document.getElementById('registerEmail').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      if (!email || !password) {
+        document.getElementById('status').innerText = "Please fill in email and password";
+        return;
+      }
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        document.getElementById('status').innerText = `Registered: ${userCredential.user.email}`;
+      } catch (error) {
+        document.getElementById('status').innerText = `Error: ${error.message}`;
+      }
+    };
+
+    window.signInUser = async () => {
+      const email = document.getElementById('signInEmail').value.trim();
+      const password = document.getElementById('signInPassword').value;
+      if (!email || !password) {
+        document.getElementById('status').innerText = "Please fill in email and password";
+        return;
+      }
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById('status').innerText = `Signed in: ${userCredential.user.email}`;
+      } catch (error) {
+        document.getElementById('status').innerText = `Error: ${error.message}`;
+      }
+    };
+
+    window.signOutUser = async () => {
+      try {
+        await signOut(auth);
+        document.getElementById('status').innerText = "Signed out successfully";
+      } catch (error) {
+        document.getElementById('status').innerText = `Error: ${error.message}`;
+      }
+    };
+
+    // Auth state observer
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('authState').innerText = `Logged in as: ${user.email} (UID: ${user.uid.substring(0, 10)}...)`;
+        document.getElementById('authControls').style.display = 'block';
+        document.getElementById('noAuthControls').style.display = 'none';
+      } else {
+        document.getElementById('authState').innerText = 'Not logged in';
+        document.getElementById('authControls').style.display = 'none';
+        document.getElementById('noAuthControls').style.display = 'block';
+      }
+    });
+
+  </script>
+
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    input, button { margin: 8px 0; padding: 8px; width: 100%; }
+    button { background: #4285f4; color: white; border: none; cursor: pointer; }
+    button:hover { background: #3367d6; }
+    #status { color: #d93025; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Firebase Email/Password Auth Demo</h1>
+  <p id="status">Status: Ready</p>
+  <p id="authState">Checking auth state...</p>
+  <hr>
+
+  <div id="noAuthControls">
+    <h2>Register</h2>
+    <input type="email" id="registerEmail" placeholder="Email" value="test@example.com">
+    <input type="password" id="registerPassword" placeholder="Password (6+ chars)" value="password123">
+    <button onclick="registerUser()">Create Account</button>
+
+    <h2>Sign In</h2>
+    <input type="email" id="signInEmail" placeholder="Email" value="test@example.com">
+    <input type="password" id="signInPassword" placeholder="Password" value="password123">
+    <button onclick="signInUser()">Sign In</button>
+  </div>
+
+  <div id="authControls" style="display: none;">
+    <h2>Welcome!</h2>
+    <button onclick="signOutUser()">Sign Out</button>
+  </div>
+</body>
+</html>
